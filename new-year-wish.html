@@ -31,6 +31,13 @@ svg{width:min(260px,70vw);height:auto;overflow:visible}
 #rx li.show{opacity:1}
 textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1px solid #d9a0ba;margin:10px 0;color:inherit;background:#fff}
 #count{font-size:20px;font-weight:700}
+#sky{position:fixed;inset:0;z-index:5;background:linear-gradient(#171a45,#59306b);opacity:0;pointer-events:none;transition:opacity 1s;overflow:hidden}
+#sky.on{opacity:1}
+#lan{position:absolute;left:50%;bottom:-220px;width:150px;margin-left:-75px;min-height:180px;padding:18px 12px;border-radius:70px 70px 28px 28px;background:linear-gradient(#ffe9a8,#ff9d5c);box-shadow:0 0 60px 20px #ffb45c99;color:#5a2410;font-size:15px;line-height:1.4;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
+#sky.on #lan{animation:fly 5s ease-in forwards}
+@keyframes fly{35%{bottom:38%;transform:rotate(-4deg)}65%{bottom:46%;transform:rotate(4deg)}100%{bottom:110%;transform:scale(.3)}}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;animation:pop 1.3s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 </style></head><body>
 <canvas id="snow"></canvas>
 
@@ -85,10 +92,12 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;
 <p id="count"></p>
 <p>You're far from home tonight, so I wanted you to have something warm that was made only for you.<br><br>I'd really like to be your friend: the kind you can tell about a bad day, or send a silly photo to. I hope this year is gentle with you and gives you many reasons to smile.<br><br>— Yogesh</p>
 <textarea id="wish" rows="2" placeholder="Make a wish for 2027…" aria-label="Your wish"></textarea>
-<a class="" id="send" href="#" target="_blank" rel="noopener"><button>Share my wish with Yogesh</button></a>
+<button id="fly">Send my wish to the sky ✨</button>
+<p id="sent" class="hide">Your wish is on its way 💫<br><br><a id="send" href="#" target="_blank" rel="noopener"><button>Share my wish with Yogesh</button></a></p>
 </div>
 </section>
 
+<div id="sky" aria-hidden="true"><div id="lan"></div></div>
 <script>
 const $=s=>document.querySelector(s),S=[...document.querySelectorAll('section')];
 let i=0;const go=()=>{S[i].classList.remove('on');S[++i].classList.add('on');scrollTo(0,0);if(i==3)rx()};
@@ -111,5 +120,11 @@ function size(){c.width=innerWidth;c.height=innerHeight;F=Array.from({length:90}
 addEventListener('resize',size);size();
 function burst(k){for(let j=0;j<k;j++)H.push({x:Math.random()*c.width,y:c.height+Math.random()*120,v:1.5+Math.random()*2.5,s:14+Math.random()*18})}
 (function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';F.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>c.height)f.y=-5;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});H=H.filter(a=>a.y>-40);H.forEach(a=>{a.y-=a.v;x.font=a.s+'px serif';x.fillText('💗',a.x,a.y)});requestAnimationFrame(draw)})();
+
+function firework(){const sky=$('#sky'),cx=15+Math.random()*70,cy=12+Math.random()*50,col=['#ffd76a','#ff8fb8','#9fd8ff','#fff'][Math.random()*4|0];
+for(let k=0;k<28;k++){const d=document.createElement('i'),a=k/28*6.283,r=60+Math.random()*50;d.className='spark';d.style.cssText=`left:${cx}%;top:${cy}%;background:${col};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;sky.appendChild(d);setTimeout(()=>d.remove(),1400)}}
+$('#fly').onclick=()=>{const b=$('#fly'),sky=$('#sky');b.disabled=true;$('#lan').textContent=$('#wish').value.trim()||'A happy 2027 ♥';sky.classList.add('on');
+for(let k=0;k<9;k++)setTimeout(firework,1200+k*400);
+setTimeout(()=>{sky.classList.remove('on');b.style.display='none';$('#sent').classList.remove('hide');burst(40);$('#sent').scrollIntoView({behavior:'smooth',block:'center'})},5400)};
 </script>
 </body></html>
