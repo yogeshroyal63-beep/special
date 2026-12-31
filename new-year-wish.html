@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A New Year wish for you</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(#cfe0f7,#f6dbe6 60%,#fff6f4);font-family:Georgia,serif;color:#6b1f45;text-align:center;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;pointer-events:none}
+section{display:none;min-height:100vh;min-height:100dvh;padding:28px 20px;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;animation:in .8s}
+section.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+h1{font-size:clamp(28px,8vw,42px);font-weight:400}
+p{font-size:18px;line-height:1.6;max-width:420px}
+button{font:inherit;font-size:17px;border:0;border-radius:40px;padding:13px 28px;background:#a82d5f;color:#fff;box-shadow:0 8px 20px #a82d5f44;cursor:pointer;text-decoration:none;display:inline-block}
+.hide{visibility:hidden}
+#env{font-size:110px;background:none;box-shadow:none;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
+svg{width:min(260px,70vw);height:auto;overflow:visible}
+.part{opacity:0;transform:translateY(-40px);transition:.6s cubic-bezier(.3,1.6,.5,1)}
+.part.show{opacity:1;transform:none}
+.items{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.items button{background:#fff;color:#6b1f45}
+.items button:disabled{opacity:.35}
+#heart{width:110px;height:110px;border-radius:50%;padding:0;font-size:52px;background:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;animation:beat 1s infinite}
+@keyframes beat{15%{transform:scale(1.13)}30%{transform:scale(1)}}
+.monitor{width:min(340px,100%);background:#fff;border-radius:18px;padding:12px}
+.monitor svg{width:100%;height:70px}
+#line{fill:none;stroke:#a82d5f;stroke-width:3;stroke-dasharray:700;stroke-dashoffset:700}
+.card{background:#fffd;border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 30px #6b1f4522}
+#rx li{list-style:none;text-align:left;margin:10px 0;font-size:16px;line-height:1.5;opacity:0;transition:.5s}
+#rx li.show{opacity:1}
+textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:1px solid #d9a0ba;margin:10px 0;color:inherit;background:#fff}
+#count{font-size:20px;font-weight:700}
+</style></head><body>
+<canvas id="snow"></canvas>
+
+<section class="on">
+<h1>Vandana,<br>something came for you</h1>
+<button id="env" aria-label="Open the envelope">💌</button>
+<p>Tap to open</p>
+</section>
+
+<section>
+<h1 id="st">It's cold out there.<br>Let's make you some company.</h1>
+<svg viewBox="0 0 200 240">
+ <ellipse cx="100" cy="228" rx="85" ry="10" fill="#fff"/>
+ <circle cx="100" cy="170" r="58" fill="#fff" stroke="#c8d6ee" stroke-width="2"/>
+ <circle cx="100" cy="85" r="40" fill="#fff" stroke="#c8d6ee" stroke-width="2"/>
+ <g class="part" id="face"><circle cx="86" cy="78" r="4" fill="#333"/><circle cx="114" cy="78" r="4" fill="#333"/><path d="M100 87l22 6-22 4z" fill="#f08a3c"/><path d="M84 103q16 12 32 0" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="76" cy="94" r="6" fill="#f7a8bd"/><circle cx="128" cy="104" r="5" fill="#f7a8bd"/></g>
+ <g class="part" id="hat"><path d="M66 52Q100-6 134 52z" fill="#a82d5f"/><rect x="62" y="46" width="76" height="13" rx="6" fill="#d9668f"/><circle cx="100" cy="20" r="9" fill="#fff" stroke="#d9668f" stroke-width="2"/></g>
+ <g class="part" id="scarf"><rect x="66" y="117" width="68" height="17" rx="8" fill="#a82d5f"/><rect x="112" y="126" width="17" height="42" rx="7" fill="#c24a78"/></g>
+ <g class="part" id="cocoa"><path d="M45 160q-22 4-8 24" fill="none" stroke="#8a5a44" stroke-width="5"/><rect x="42" y="152" width="34" height="34" rx="7" fill="#d9668f"/><text x="59" y="176" font-size="18" text-anchor="middle" fill="#fff">♥</text></g>
+</svg>
+<div class="items">
+ <button data-p="face">😊 A smile</button><button data-p="hat">🧢 A hat</button><button data-p="scarf">🧣 A scarf</button><button data-p="cocoa">☕ Cocoa</button>
+</div>
+<button class="next hide" id="n1">Oh no, check on him →</button>
+</section>
+
+<section>
+<h1 id="ht">Doctor, emergency!</h1>
+<p id="hp">Your snowman has no heartbeat. Press and hold the heart to save him.</p>
+<button id="heart" aria-label="Hold the heart">❤️</button>
+<div class="monitor"><svg viewBox="0 0 300 70"><path id="line" d="M0 40H60l10-8 10 8h20l10-32 14 56 12-24h40l10-10 12 10h102"/></svg></div>
+<button class="next hide" id="n2">He wrote you a prescription →</button>
+</section>
+
+<section>
+<h1>Prescription for 2027</h1>
+<div class="card"><p><b>Patient:</b> Dr. Vandana<br><b>Doctor:</b> Snowman (qualified 1 minute ago)</p>
+<ul id="rx">
+<li>💊 One big laugh, three times a day. Snorting is allowed.</li>
+<li>😴 Sleep before exams. Yes, actual sleep. I know, shocking.</li>
+<li>🍫 Chocolate as needed. It is always needed.</li>
+<li>📞 One call home whenever you miss it.</li>
+<li>⛄ Feeling lonely? Remember someone far away built this for you.</li>
+<li><b>Side effects:</b> random smiling in public.</li>
+</ul></div>
+<button class="next hide" id="n3">One last thing →</button>
+</section>
+
+<section>
+<div class="card">
+<h1>Happy New Year, Vandana</h1>
+<p id="count"></p>
+<p>You're far from home tonight, so I wanted you to have something warm that was made only for you.<br><br>I'd really like to be your friend: the kind you can tell about a bad day, or send a silly photo to. I hope this year is gentle with you and gives you many reasons to smile.<br><br>— Yogesh</p>
+<textarea id="wish" rows="2" placeholder="Make a wish for 2027…" aria-label="Your wish"></textarea>
+<a class="" id="send" href="#" target="_blank" rel="noopener"><button>Share my wish with Yogesh</button></a>
+</div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s),S=[...document.querySelectorAll('section')];
+let i=0;const go=()=>{S[i].classList.remove('on');S[++i].classList.add('on');scrollTo(0,0);if(i==3)rx()};
+$('#env').onclick=go;document.querySelectorAll('.next').forEach(b=>b.onclick=go);
+let n=0;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.p).classList.add('show');b.disabled=true;burst(6);if(++n==4){$('#st').textContent='Meet your new friend ⛄';$('#n1').classList.remove('hide')}});
+const h=$('#heart'),l=$('#line');let p=0,holding=false,done=false,last;
+function tick(t){const d=t-(last||t);last=t;if(!done){p=Math.max(0,Math.min(1,p+(holding?d/3000:-d/2000)));l.style.strokeDashoffset=700*(1-p);if(p>=1){done=true;$('#ht').textContent="He's alive! 💗";$('#hp').textContent='Excellent work, doctor. His heart beats because of you.';$('#n2').classList.remove('hide');burst(30);navigator.vibrate&&navigator.vibrate([80,100,80])}}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+h.onpointerdown=e=>{e.preventDefault();holding=true};
+['pointerup','pointercancel','pointerleave'].forEach(e=>h.addEventListener(e,()=>holding=false));
+h.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();holding=true}};h.onkeyup=()=>holding=false;
+h.oncontextmenu=e=>e.preventDefault();
+function rx(){const li=[...document.querySelectorAll('#rx li')];li.forEach((x,k)=>setTimeout(()=>{x.classList.add('show');if(k==li.length-1)$('#n3').classList.remove('hide')},600+k*1100))}
+const end=Date.UTC(2026,11,31,19);
+function cd(){const s=Math.floor((end-Date.now())/1000);$('#count').textContent=s>0?`2027 reaches you in ${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m ${s%60}s`:'✨ 2027 is here ✨';if(s==0)burst(60)}
+cd();setInterval(cd,1000);
+$('#send').onclick=function(){const w=$('#wish').value.trim();this.href='https://wa.me/?text='+encodeURIComponent('Happy New Year Yogesh! '+(w?'My wish for 2027: '+w:'I loved my snowman ⛄'))};
+const c=$('#snow'),x=c.getContext('2d');let F=[],H=[];
+function size(){c.width=innerWidth;c.height=innerHeight;F=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*3,v:.3+Math.random()}))}
+addEventListener('resize',size);size();
+function burst(k){for(let j=0;j<k;j++)H.push({x:Math.random()*c.width,y:c.height+Math.random()*120,v:1.5+Math.random()*2.5,s:14+Math.random()*18})}
+(function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';F.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>c.height)f.y=-5;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});H=H.filter(a=>a.y>-40);H.forEach(a=>{a.y-=a.v;x.font=a.s+'px serif';x.fillText('💗',a.x,a.y)});requestAnimationFrame(draw)})();
+</script>
+</body></html>
