@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;min-height:100dvh;background:linear-gradient(#cfe0f7,#f6dbe6 60%,#fff6f4);font-family:Georgia,serif;color:#6b1f45;text-align:center;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;pointer-events:none}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
 section{display:none;min-height:100vh;min-height:100dvh;padding:28px 20px;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;animation:in .8s}
 section.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(20px)}}
@@ -38,13 +38,37 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;
 @keyframes fly{35%{bottom:38%;transform:rotate(-4deg)}65%{bottom:46%;transform:rotate(4deg)}100%{bottom:110%;transform:scale(.3)}}
 .spark{position:absolute;width:7px;height:7px;border-radius:50%;animation:pop 1.3s ease-out forwards}
 @keyframes pop{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+#cover{background:radial-gradient(circle at 50% 60%,#7a3b7d,#2b2259 55%,#141334);color:#fff;overflow:hidden}
+.moon{position:absolute;top:8%;right:12%;width:70px;height:70px;border-radius:50%;background:#fff3d1;box-shadow:0 0 50px 18px #fff3d166}
+.for{font-style:italic;letter-spacing:2px;opacity:.85}
+h1.name{font-size:clamp(52px,17vw,92px);font-style:italic;text-shadow:0 0 24px #ff9fc4}
+#env{position:relative;width:min(270px,76vw);height:170px;padding:0;margin:22px 0;border-radius:14px;background:linear-gradient(#fff5f7,#ffd3e0);box-shadow:0 0 60px #ff9fc488;animation:bob 2.4s ease-in-out infinite}
+.flap{position:absolute;left:0;top:0;width:100%;height:60%;background:#f7b7cc;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:14px 14px 0 0;transform-origin:top;transition:transform .7s}
+.seal{position:absolute;left:50%;top:60%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#a82d5f;color:#fff;font-size:28px;line-height:56px;box-shadow:0 4px 12px #0004;animation:beat 1.2s infinite}
+#env.open .flap{transform:rotateX(180deg)}
+#env.open .seal{opacity:0;transition:.4s}
+.tap{animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.4}}
+.big span{display:block;animation:rise 1s both;font-size:clamp(40px,12vw,68px)}
+.big span:nth-child(2){animation-delay:.6s;color:#a82d5f;font-style:italic}
+.big span:nth-child(3){animation-delay:1.2s;font-size:clamp(28px,8vw,40px)}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.7)}}
+#hny .spark{position:fixed}
 </style></head><body>
 <canvas id="snow"></canvas>
 
-<section class="on">
-<h1>Vandana,<br>something came for you</h1>
-<button id="env" aria-label="Open the envelope">💌</button>
-<p>Tap to open</p>
+<section class="on" id="cover">
+<div class="moon"></div>
+<p class="for">a little surprise for</p>
+<h1 class="name">Vandana</h1>
+<button id="env" aria-label="Open the envelope"><span class="flap"></span><span class="seal">♥</span></button>
+<p class="tap">✨ Tap to open ✨</p>
+</section>
+
+<section id="hny">
+<h1 class="big"><span>Happy</span><span>New Year</span><span>Vandana 💗</span></h1>
+<p>Wherever you are tonight, someone is wishing you a beautiful year.</p>
+<button class="next">I have something for you →</button>
 </section>
 
 <section>
@@ -100,8 +124,8 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;
 <div id="sky" aria-hidden="true"><div id="lan"></div></div>
 <script>
 const $=s=>document.querySelector(s),S=[...document.querySelectorAll('section')];
-let i=0;const go=()=>{S[i].classList.remove('on');S[++i].classList.add('on');scrollTo(0,0);if(i==3)rx()};
-$('#env').onclick=go;document.querySelectorAll('.next').forEach(b=>b.onclick=go);
+let i=0;const go=()=>{S[i].classList.remove('on');S[++i].classList.add('on');scrollTo(0,0);if(i==4)rx();if(i==1){burst(8);for(let k=0;k<8;k++)setTimeout(()=>firework($('#hny')),k*450)}};
+$('#env').onclick=()=>{$('#env').classList.add('open');$('#env').disabled=true;burst(5);setTimeout(go,1100)};document.querySelectorAll('.next').forEach(b=>b.onclick=go);
 let n=0;document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.p).classList.add('show');b.disabled=true;burst(6);if(++n==4){$('#st').textContent='Meet your new friend ⛄';$('#n1').classList.remove('hide')}});
 const h=$('#heart'),l=$('#line');let p=0,holding=false,done=false,last;
 function tick(t){const d=t-(last||t);last=t;if(!done){p=Math.max(0,Math.min(1,p+(holding?d/3000:-d/2000)));l.style.strokeDashoffset=700*(1-p);if(p>=1){done=true;$('#ht').textContent="He's alive! 💗";$('#hp').textContent='Excellent work, doctor. His heart beats because of you.';$('#n2').classList.remove('hide');burst(30);navigator.vibrate&&navigator.vibrate([80,100,80])}}requestAnimationFrame(tick)}
@@ -121,10 +145,10 @@ addEventListener('resize',size);size();
 function burst(k){for(let j=0;j<k;j++)H.push({x:Math.random()*c.width,y:c.height+Math.random()*120,v:1.5+Math.random()*2.5,s:14+Math.random()*18})}
 (function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';F.forEach(f=>{f.y+=f.v;f.x+=Math.sin(f.y/40)*.4;if(f.y>c.height)f.y=-5;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});H=H.filter(a=>a.y>-40);H.forEach(a=>{a.y-=a.v;x.font=a.s+'px serif';x.fillText('💗',a.x,a.y)});requestAnimationFrame(draw)})();
 
-function firework(){const sky=$('#sky'),cx=15+Math.random()*70,cy=12+Math.random()*50,col=['#ffd76a','#ff8fb8','#9fd8ff','#fff'][Math.random()*4|0];
+function firework(sky=$('#sky')){const cx=15+Math.random()*70,cy=12+Math.random()*50,col=['#ffd76a','#ff8fb8','#9fd8ff','#fff'][Math.random()*4|0];
 for(let k=0;k<28;k++){const d=document.createElement('i'),a=k/28*6.283,r=60+Math.random()*50;d.className='spark';d.style.cssText=`left:${cx}%;top:${cy}%;background:${col};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;sky.appendChild(d);setTimeout(()=>d.remove(),1400)}}
 $('#fly').onclick=()=>{const b=$('#fly'),sky=$('#sky');b.disabled=true;$('#lan').textContent=$('#wish').value.trim()||'A happy 2027 ♥';sky.classList.add('on');
-for(let k=0;k<9;k++)setTimeout(firework,1200+k*400);
+for(let k=0;k<9;k++)setTimeout(()=>firework(),1200+k*400);
 setTimeout(()=>{sky.classList.remove('on');b.style.display='none';$('#sent').classList.remove('hide');burst(40);$('#sent').scrollIntoView({behavior:'smooth',block:'center'})},5400)};
 </script>
 </body></html>
